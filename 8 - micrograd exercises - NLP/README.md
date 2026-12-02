@@ -1,3 +1,10 @@
+<h3>Description of exercises</h3>
+
+<b>1 - exercise number 8-1 </b> - A demo concerning `makemore`, focused on verifying what the model is actually learning and what kind of predictions it generates. How does this compare to the actual labels from the training data?
+<br /><br />
+<br /><br />
+
+<hr>
 Notes moved to `notes.md`
 
 
