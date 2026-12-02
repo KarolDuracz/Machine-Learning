@@ -66,15 +66,71 @@ After 200k and second round with 0.01
 
 For the sample on the right, which takes 10 rounds of sampling with all results aggregated, it is evident that the model has improved. After 200k steps, it will frequently generate characters like `.` or `n`, which aligns with the actual targets from the training set. OK. This is what we get in this base setup https://github.com/karpathy/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part2_mlp.ipynb . On the left, you can see that 1x is not enough to get a complete picture in this type of test. We need more for example, 10 or even more.
 
+<h4>Test - 2</h4>
+
+Test 2 is exactly the same, except it lacks an activation function—simply two linear layers. It’s a test to see if there will be any difference, and if so, what that difference might be.
+<br /><br />
+After 100k steps with a 0.1 learning rate
+
+![dump](https://github.com/KarolDuracz/Machine-Learning/blob/main/8%20-%20micrograd%20exercises%20-%20NLP/1%20-%20exercise%20number%208-1/pic3%20ex8-1%20linear%20100k.png?raw=true)
+
+After 200k steps with amd 0.01 learning rate in second round
+
+![dump](https://github.com/KarolDuracz/Machine-Learning/blob/main/8%20-%20micrograd%20exercises%20-%20NLP/1%20-%20exercise%20number%208-1/pic4%20ex8-1%20linear%20200k.png?raw=true)
+
+In general, after 200k iterations, it’s evident that the network has learned to make reasonably accurate predictions, however, it is heavily focused on `.` character, which can lead to short samples that terminate abruptly with a newline specifically `.` (\n). Lsiting [48] right side, there are 3180 occurrences of `.` and 1578 of `a`, but the counts for `n` and `.` should be roughly equal so that the `multinomial` function generates appropriate sample indices. Not bad, but also not good. It actually learns more correctly when using `tanh`.
+
 <table>
 <tr>
-	<td>...</td>	<td>...</td>	<td>...</td>
+	<td>first 100k with/ 0.1</td>	<td>next 100k with 0.01</td>
 </tr>
 <tr>
-	<td>...</td>	<td>...</td>	<td>...</td>
+	<td>test 1 - pic1 ex8-1 tanh 100k.png - with tanh</td>	<td>test 1 - pic2 ex8-1 tanh 200k.png - with tanh</td>	
 </tr>
 	<tr>
-	<td>...</td>	<td>...</td> 	<td>...</td>
+	<td>test 2 - pic3 ex8-1 linear 100k.png - linear only</td>	<td>test 2 - pic4 ex8-1 linear 200k.png - linear only</td> 	
 </tr>
 </table>
 
+<h4>Summary</h4>
+
+Okay, nothing particularly interesting, really. But I was curious whether it’s possible to simply measure the computations and compare them. Since the sampling loop looks like this:
+
+```
+# sample from the model
+g = torch.Generator().manual_seed(2147483647 + 10)
+h = None
+for _ in range(100):
+
+out = []
+context = [0] * block_size # initialize with all ...
+while True:
+emb = C[torch.tensor([context])] # (1,block_size,d)
+h = emb.view(1, -1) @ W1 + b1
+logits = h @ W2 + b2
+probs = F.softmax(logits, dim=1)
+ix = torch.multinomial(probs, num_samples=1, generator=g).item()
+context = context[1:] + [ix]
+out.append(ix)
+if ix == 0:
+break
+
+print(''.join(itos[i] for i in out))
+```
+
+I wondered if it might be possible to extract data from these computations specifically:
+
+```
+emb = C[torch.tensor([context])] # (1,block_size,d)
+h = emb.view(1, -1) @ W1 + b1
+logits = h @ W2 + b2
+```
+
+...and use that to derive statistics comparing the model's predictions against the true labels.
+<br /><br />
+Right, that’s why I uploaded the file `Untitled6 - 02-12-2026 - start.ipynb` as the starting point for this exercise, it shows that you don’t need to perform any silly tests. It’s just linear operations and an activation function. That's it. That’s all that’s required. But then, how do you verify it? I was also curious about where that figure of 200,000 steps came from.
+<br /><br />
+In general, I could have run more tests or tried different hidden layer configurations for instance, by creating a bottleneck or expanding the layers, but that’s not what this is about. This is just a simple verification. It might not work on the `tiny Shakespeare` dataset, where the context length is greater. Perhaps that’s worth checking, too. The situation is likely different with transformer architectures, It seems that this is, in a way, an attempt to understand the model and structure of the text, a text model. This is more advanced, but it also includes an MLP block.
+<br /><br />
+// 02-12-2026
+<br /><br />
