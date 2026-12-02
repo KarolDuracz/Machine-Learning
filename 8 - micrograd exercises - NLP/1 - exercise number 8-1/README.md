@@ -131,6 +131,10 @@ logits = h @ W2 + b2
 Right, that’s why I uploaded the file `Untitled6 - 02-12-2026 - start.ipynb` as the starting point for this exercise, it shows that you don’t need to perform any silly tests. It’s just linear operations and an activation function. That's it. That’s all that’s required. I need more focus on that type of tests. But then, how do you verify it? I was also curious about where that figure of 200,000 steps came from.
 <br /><br />
 In general, I could have run more tests or tried different hidden layer configurations for instance, by creating a bottleneck or expanding the layers, but that’s not what this is about. This is just a simple verification. It might not work on the `tiny Shakespeare` dataset, where the context length is greater. Perhaps that’s worth checking, too. The situation is likely different with transformer architectures, It seems that this is, in a way, an attempt to understand the model and structure of the text, a text's model. This is more advanced, but it also includes an MLP block.
+
+<h4>References</h4>
+1. https://raw.githubusercontent.com/karpathy/makemore/refs/heads/master/names.txt
+
 <br /><br />
 // 02-12-2026
 <br /><br />
