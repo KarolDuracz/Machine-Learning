@@ -36,7 +36,7 @@ h = torch.tanh(emb.view(-1, 30) @ W1 + b1) # (32, 200)
 logits = h @ W2 + b2 # (32, 27)
 ```
 
-<h4>Test - 1</h4>
+<h4>Test - 1 - with tanh</h4>
 
 Okay, here is a test designed to provide insight into the predictions. Listing [6] shows a training loop of 100,000 steps with a learning rate (LR) of 0.1, using the *tanh* activation function. Listing [7] presents 100 samples taken after these 100,000 training steps, followed by a few images. And now, we reach the core of the matter: listings [12] through [15]. The image shows the test result.
 
@@ -66,7 +66,7 @@ After 200k and second round with 0.01
 
 For the sample on the right, which takes 10 rounds of sampling with all results aggregated, it is evident that the model has improved. After 200k steps, it will frequently generate characters like `.` or `n`, which aligns with the actual targets from the training set. OK. This is what we get in this base setup https://github.com/karpathy/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part2_mlp.ipynb . On the left, you can see that 1x is not enough to get a complete picture in this type of test. We need more for example, 10 or even more.
 
-<h4>Test - 2</h4>
+<h4>Test - 2 - only linear</h4>
 
 Test 2 is exactly the same, except it lacks an activation function—simply two linear layers. It’s a test to see if there will be any difference, and if so, what that difference might be.
 <br /><br />
