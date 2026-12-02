@@ -8,12 +8,73 @@ divergence occurs. My focus here is
 specifically on `makemore` and this particular setup ( https://github.com/karpathy/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part2_mlp.ipynb ). 
 It’s an attempt to find ways in order to develop / learn more meaningful indicators ( techniques ).
 
+<h4>Test - start - You can skip this. It’s just an introduction.</h4> 
+
+The first file is `Untitled6 - 02-12-2026 - start.ipynb`. The initial cells handle the initialization from `makemore`. Then, in listing [6], we see `ix = torch.randint(0, Xtr.shape[0], (1,))`, which corresponds to a single batch. The first output shown is the log after one step. This includes the context `tensor([[ 0, 14, 25]])` and the target `tensor([1])` the true label from the training data. In listing [7], the network's prediction, `logits.argmax(1)`, yields `tensor([15])`. This is well illustrated by the code in [12]:
+
+```
+# Ytr[ix]
+# logits.argmax(1)
+plt.imshow(F.one_hot(Ytr[ix], num_classes=27).detach().numpy()) # target
+plt.show()
+plt.imshow(F.one_hot(logits.argmax(1), num_classes=27).detach().numpy()) # network performance ( prediction )
+plt.show()
+```
+
+In short, the first image shows index 1, the true label from the training data, while the second shows the prediction, index 15. I am also interested in whether the backpropagation signal reaches the corresponding indices in `C`, as shown in listing [15]. Specifically, the `embs` indices are calculated only for the values ​​`tensor([[ 0, 14, 25]])`.
+<br /><br />
+Finally, there is a look at the state before and after the first step of the training loop. It shows that, in the operation `h = torch.tanh(emb.view(-1, 30) @ W1 + b1) # (32, 200)`, the values ​​are multiplied by the first hidden layer, `W1`. All values for these 3 indexes across all parameters W1 + b1. It is worth noting that `tanh` can stoped the training of the network's higher layers when values ​​become too large for instance, when they grow excessively due to an overly high learning rate. You can observe this by looking at the differences, for example, layer `W2` might continue to learn, while the deeper layers of the network stop doing so. But that’s just a minor detail.
+<br /><br />
+So, the first file is just an introduction, showing that the entire concept is encapsulated within these lines which, for instance, allows for learning context 3. Simply using `torch.cat()` or `.view()` to concatenate and pass the data along allows the model to learn sequences for this small `names` dataset.
+
+```
+ix = torch.randint(0, Xtr.shape[0], (32,))
+  
+# forward pass
+emb = C[Xtr[ix]] # (32, 3, 10)
+h = torch.tanh(emb.view(-1, 30) @ W1 + b1) # (32, 200)
+logits = h @ W2 + b2 # (32, 27)
+```
+
+<h4>Test - 1</h4>
+
+Okay, here is a test designed to provide insight into the predictions. Listing [6] shows a training loop of 100,000 steps with a learning rate (LR) of 0.1, using the *tanh* activation function. Listing [7] presents 100 samples taken after these 100,000 training steps, followed by a few images. And now, we reach the core of the matter: listings [12] through [15]. The image shows the test result.
+
+![dump](https://github.com/KarolDuracz/Machine-Learning/blob/main/8%20-%20micrograd%20exercises%20-%20NLP/1%20-%20exercise%20number%208-1/pic1%20ex8-1%20tanh%20100k.png?raw=true)
+
+Okay, let’s look at what’s happening here. In the left-hand column, after 100,000 steps with a learning rate of 0.1, model generates as shown in listing [14] the "true labels" (i.e., it identifies the unique targets for the sequence "lyn," corresponding to the indices `[12, 25, 14]`). You could choose a different sequence, but this is the one I’m interested in. Looking at the left side, in [14], the targets from the training set should align, as you can see, they ought to most frequently consist of characters like 'n', '.', 'e', ​​and so on. These are the true labels. In [15], however, we see the "network's predictions" which are extremely limited consisting of only three characters: 'u', 'h', and '.'. Furthermore, the character '.' which should have a high frequency appears only 8 times.
+<br /><br />
+That is why, on the right-hand side, I perform "10 rounds" running the sampling process 10 times to gather more precise data on how the model generates output. It’s clear that this is far from the actual targets found in the training data, for instance, where we should see 'n' or '.', we get 'u' instead.
+<br /><br />
+So, this is the state after 100,000 steps with a learning rate of 0.1. What conclusion can we draw from this? The network is not sufficiently trained.
+<br /><br />
+Okay, but we can see that, originally, Andrej used a variable learning rate—changing it after 100,000 steps—and ran the process for a total of 200,000 steps.
+
+```
+# update
+#lr = lrs[i]
+lr = 0.1 if i < 100000 else 0.01
+for p in parameters:
+p.data += -lr * p.grad
+```
+
+I have that hard-coded. Because I split these 2 training rounds into 2 parts of 100k each one using a learning rate (LR) of 0.1, and the other using an LR of 0.01.
+<br /><br />
+After 200k and second round with 0.01
+
+![dump](https://github.com/KarolDuracz/Machine-Learning/blob/main/8%20-%20micrograd%20exercises%20-%20NLP/1%20-%20exercise%20number%208-1/pic2%20ex8-1%20tanh%20200k.png?raw=true)
+
+For the sample on the right, which takes 10 rounds of sampling with all results aggregated, it is evident that the model has improved. After 200k steps, it will frequently generate characters like `.` or `n`, which aligns with the actual targets from the training set. OK. This is what we get in this base setup https://github.com/karpathy/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part2_mlp.ipynb . On the left, you can see that 1x is not enough to get a complete picture in this type of test. We need more for example, 10 or even more.
+
 <table>
 <tr>
-	<td>...</td>	<td>...</td>
+	<td>...</td>	<td>...</td>	<td>...</td>
 </tr>
 <tr>
-	<td>...</td>	<td>...</td>
+	<td>...</td>	<td>...</td>	<td>...</td>
+</tr>
+	<tr>
+	<td>...</td>	<td>...</td> 	<td>...</td>
 </tr>
 </table>
 
