@@ -23,7 +23,7 @@ plt.show()
 
 In short, the first image shows index 1, the true label from the training data, while the second shows the prediction, index 15. I am also interested in whether the backpropagation signal reaches the corresponding indices in `C`, as shown in listing [15]. Specifically, the `embs` indices are calculated only for the values ​​`tensor([[ 0, 14, 25]])`.
 <br /><br />
-Finally, there is a look at the state before and after the first step of the training loop. It shows that, in the operation `h = torch.tanh(emb.view(-1, 30) @ W1 + b1) # (32, 200)`, the values ​​are multiplied by the first hidden layer, `W1`. All values for these 3 indexes across all parameters W1 + b1. It is worth noting that `tanh` can stoped the training of the network's higher layers when values ​​become too large for instance, when they grow excessively due to an overly high learning rate. You can observe this by looking at the differences, for example, layer `W2` might continue to learn, while the deeper layers of the network stop doing so. But that’s just a minor detail.
+Finally, there is a look at the state before and after the first step of the training loop. It shows that, in the operation `h = torch.tanh(emb.view(-1, 30) @ W1 + b1) # (32, 200)`, the values ​​are multiplied by the first hidden layer, `W1`. All values for these 3 indexes across all parameters W1 + b1. It is worth noting that `tanh` can stopped the training of the network's higher layers when values ​​become too large for instance, when they grow excessively due to an overly high learning rate. You can observe this by looking at the differences, for example, layer `W2` might continue to learn, while the deeper layers of the network stop doing so. But that’s just a minor detail.
 <br /><br />
 So, the first file is just an introduction, showing that the entire concept is encapsulated within these lines which, for instance, allows for learning context 3. Simply using `torch.cat()` or `.view()` to concatenate and pass the data along allows the model to learn sequences for this small `names` dataset.
 
@@ -42,13 +42,13 @@ Okay, here is a test designed to provide insight into the predictions. Listing [
 
 ![dump](https://github.com/KarolDuracz/Machine-Learning/blob/main/8%20-%20micrograd%20exercises%20-%20NLP/1%20-%20exercise%20number%208-1/pic1%20ex8-1%20tanh%20100k.png?raw=true)
 
-Okay, let’s look at what’s happening here. In the left-hand column, after 100,000 steps with a learning rate of 0.1, model generates as shown in listing [14] the "true labels" (i.e., it identifies the unique targets for the sequence "lyn," corresponding to the indices `[12, 25, 14]`). You could choose a different sequence, but this is the one I’m interested in. Looking at the left side, in [14], the targets from the training set should align, as you can see, they ought to most frequently consist of characters like 'n', '.', 'e', ​​and so on. These are the true labels. In [15], however, we see the "network's predictions" which are extremely limited consisting of only three characters: 'u', 'h', and '.'. Furthermore, the character '.' which should have a high frequency appears only 8 times.
+Okay, let’s look at what’s happening here. In the left-hand column, after 100,000 steps with a learning rate of 0.1, model generates as shown in listing [14] the "true labels" (i.e., it identifies the unique targets for the sequence `lyn`,  corresponding to the indices `[12, 25, 14]`). You could choose a different sequence, but this is the one I’m interested in. Looking at the left side, in [14], the targets from the training set should align, as you can see, they ought to most frequently consist of characters like 'n', '.', 'e', ​​and so on. These are the true labels. In [15], however, we see the "network's predictions" which are extremely limited consisting of only three characters: 'u', 'h', and '.'. Furthermore, the character '.' which should have a high frequency appears only 8 times.
 <br /><br />
 That is why, on the right-hand side, I perform "10 rounds" running the sampling process 10 times to gather more precise data on how the model generates output. It’s clear that this is far from the actual targets found in the training data, for instance, where we should see 'n' or '.', we get 'u' instead.
 <br /><br />
-So, this is the state after 100,000 steps with a learning rate of 0.1. What conclusion can we draw from this? The network is not sufficiently trained.
+So, this is the state after 100,000 steps with a learning rate of 0.1. What conclusion can we draw from this? The network is not sufficiently trained?
 <br /><br />
-Okay, but we can see that, originally, Andrej used a variable learning rate—changing it after 100,000 steps—and ran the process for a total of 200,000 steps.
+Okay, but we can see that, originally, Andrej used a variable learning rate changing it after 100,000 steps and ran the process for a total of 200,000 steps.
 
 ```
 # update
@@ -68,7 +68,7 @@ For the sample on the right, which takes 10 rounds of sampling with all results 
 
 <h4>Test - 2 - only linear</h4>
 
-Test 2 is exactly the same, except it lacks an activation function—simply two linear layers. It’s a test to see if there will be any difference, and if so, what that difference might be.
+Test 2 is exactly the same, except it lacks an activation function simply two linear layers. It’s a test to see if there will be any difference, and if so, what that difference might be.
 <br /><br />
 After 100k steps with a 0.1 learning rate
 
@@ -126,11 +126,11 @@ h = emb.view(1, -1) @ W1 + b1
 logits = h @ W2 + b2
 ```
 
-...and use that to derive statistics comparing the model's predictions against the true labels.
+...and use that to derive statistics comparing the model's predictions against the true labels. <b>Because looking at the samples alone doesn't reveal how well the model covers the data</b>
 <br /><br />
-Right, that’s why I uploaded the file `Untitled6 - 02-12-2026 - start.ipynb` as the starting point for this exercise, it shows that you don’t need to perform any silly tests. It’s just linear operations and an activation function. That's it. That’s all that’s required. But then, how do you verify it? I was also curious about where that figure of 200,000 steps came from.
+Right, that’s why I uploaded the file `Untitled6 - 02-12-2026 - start.ipynb` as the starting point for this exercise, it shows that you don’t need to perform any silly tests. It’s just linear operations and an activation function. That's it. That’s all that’s required. I need more focus on that type of tests. But then, how do you verify it? I was also curious about where that figure of 200,000 steps came from.
 <br /><br />
-In general, I could have run more tests or tried different hidden layer configurations for instance, by creating a bottleneck or expanding the layers, but that’s not what this is about. This is just a simple verification. It might not work on the `tiny Shakespeare` dataset, where the context length is greater. Perhaps that’s worth checking, too. The situation is likely different with transformer architectures, It seems that this is, in a way, an attempt to understand the model and structure of the text, a text model. This is more advanced, but it also includes an MLP block.
+In general, I could have run more tests or tried different hidden layer configurations for instance, by creating a bottleneck or expanding the layers, but that’s not what this is about. This is just a simple verification. It might not work on the `tiny Shakespeare` dataset, where the context length is greater. Perhaps that’s worth checking, too. The situation is likely different with transformer architectures, It seems that this is, in a way, an attempt to understand the model and structure of the text, a text's model. This is more advanced, but it also includes an MLP block.
 <br /><br />
 // 02-12-2026
 <br /><br />
