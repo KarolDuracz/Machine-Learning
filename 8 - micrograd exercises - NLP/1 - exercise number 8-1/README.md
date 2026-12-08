@@ -1,3 +1,7 @@
+> [!note]
+> I made a mistake, so these images are misleading. Below, I explain what I did wrong. The test itself is fine, but I left out a few lines of code, which is why the output is garbage. See the `fixes` section below. So, all in all, this needs to be looked over again. The images certainly don’t tell the whole truth.
+
+
 <h3>Introduction</h3>
 
 Exercises with `makemore` serve as a warm-up. This isn't strictly an NLP topic. It’s an exercise that helps to see what the network (model) is 
@@ -144,3 +148,49 @@ In general, I could have run more tests or tried different hidden layer configur
 So this is the demo from video number 2 (https://www.youtube.com/watch?v=TCH_1BHY58I&pp=0gcJCagIAYcqIYzv), Next step in makemore series is "Building makemore Part 3: Activations & Gradients, BatchNorm" (https://www.youtube.com/watch?v=P6sfmUTpUmc) that is, normalization techniques. Original GPT-2 also used some techniques to normalize https://github.com/openai/gpt-2/blob/master/src/model.py#L128 norm function in https://github.com/openai/gpt-2/blob/master/src/model.py#L28 And so on. I've skipped that in this test. In `nanoGPT` https://github.com/karpathy/nanoGPT/blob/master/model.py#L105 we see that `x` passes through `self.ln_2(x)`, which is `F.layer_norm` https://docs.pytorch.org/docs/2.15/generated/torch.nn.LayerNorm.html#torch.nn.LayerNorm . But that is a different type of test. In that 8-1 example, my goal was to follow the basics, and to understand something. Of course, I could add normalization layers and compare the results, but that is not the point here right now.
 <br /><br />
 // 04-12-2026
+
+<h4>Fixes</h4>
+
+I forgot to include the code that updates the `context` and the `generator` within the sample generation logic. Specifically, listings [13] and [26] in the test 1, using `tanh` , need to be fixed, as they currently produce garbage output. The issue is that the line `emb = C[torch.tensor([context])] # (1,block_size,d)` relies on a `context` variable that isn't actually defined, in that cell it was somehow populated elsewhere in my file during the sampling process, which is why it happened to produce something sensible. I simply neglected to include those lines. It should look something like this:
+
+```
+true_labels = {}
+predicted_labels = {}
+
+#g = torch.Generator().manual_seed(2147483647 + 10)
+h = None
+
+for round in range(3):
+    step = 0
+
+    out = []
+    context = [0] * block_size # initialize with all ...
+    
+    context[0] = stoi['l']
+    context[1] = stoi['y']
+    context[2] = stoi['n']
+    
+    for s in Xtr[:]:
+        if ((s == torch.tensor([[ 12,  25,  14]])).all()): # default is 0, 0, 0
+            #print(step, s, Ytr[step]) # true
+            tl = Ytr[step].item()
+            true_labels[tl] = true_labels.get(tl, 0) + 1
+            
+            # predictions
+            emb = C[torch.tensor([context])] # (1,block_size,d)
+            #print(torch.tensor([context]))
+            #print(emb)
+            h = torch.tanh(emb.view(1, -1) @ W1 + b1)
+            logits = h @ W2 + b2
+            #print(logits.std())
+            probs = F.softmax(logits, dim=1)
+            ix = torch.multinomial(probs, num_samples=1, replacement=True, generator=g).item()
+            pl = ix
+            #print(ix)
+            
+            predicted_labels[pl] = predicted_labels.get(pl, 0) + 1
+        step +=1
+
+    # count rounds
+    print(round)
+```
