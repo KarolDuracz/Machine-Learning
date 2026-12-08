@@ -1,5 +1,5 @@
 > [!note]
-> I made a mistake, so these images are misleading. Below, I explain what I did wrong. The test itself is fine, but I left out a few lines of code, which is why the output is garbage. See the `fixes` section below. So, all in all, this needs to be looked over again. The images certainly don’t tell the whole truth.
+> I made a mistake, so these images are misleading. Below, I explain what I did wrong. The test itself is fine, but I left out a few lines of code, which is why the output is garbage. See the `fixes` section below. So, this needs to be check again. The images certainly don’t tell the whole truth. The rest is fine I think.
 
 
 <h3>Introduction</h3>
