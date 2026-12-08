@@ -1,5 +1,5 @@
 > [!note]
-> I made a mistake, so these images are misleading. Below, I explain what I did wrong. The test itself is fine, but I left out a few lines of code, which is why the output is garbage. See the `fixes` section below. So, this needs to be check again. The images certainly don’t tell the whole truth. The rest is fine I think.
+> I made a mistake, so these images are misleading. Below, I explain what I did wrong. The test itself is fine, but I left out a few lines of code, which is why the output is garbage. See the `fixes` section below. So, this needs to be check again. The images certainly don’t tell the whole truth. The rest is fine I think. I’m not going to re-upload the images or edit this post again. Let it stay as it is. Please read the "fixes" section before running tests.
 
 
 <h3>Introduction</h3>
@@ -195,7 +195,7 @@ for round in range(3):
     print(round)
 ```
 
-The code that generates samples in a loop works correctly. For the context `lyn`, it produces sensible predictions such as `n` and `.` even after 100,000 iterations. However, when I tried running the code again just now, something didn't seem right in those specific lines [13], [26]. The same for test2. Uncoment, `#print(torch.tensor([context]))` for the context `lyn` should correspond to what is found at indices `C[12], C[25], C[14]`. In that case, the predictions are correct for this context.
+The code that generates samples in a loop works correctly. For the context `lyn`, it produces sensible predictions such as `n` and `.` even after 100,000 iterations. However, when I tried running the code again just now, something didn't seem right in those specific lines [13], [26]. The same for test2. Uncomment, `#print(torch.tensor([context]))` for the context `lyn` should correspond to what is found at indices `C[12], C[25], C[14]`. In that case, the predictions are correct for this context.
 
 
 // 08-12-2026
