@@ -157,7 +157,7 @@ I forgot to include the code that updates the `context` and the `generator` with
 true_labels = {}
 predicted_labels = {}
 
-#g = torch.Generator().manual_seed(2147483647 + 10)
+g = torch.Generator().manual_seed(2147483647 + 10)
 h = None
 
 for round in range(3):
